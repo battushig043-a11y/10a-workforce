@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkForce Pro ⚡ — Ажиллагсдын Удирдлагын Систем</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f1117;--bg2:#161b27;--bg3:#1e2436;--bg4:#252d3d;--card:#1a2035;--card2:#202840;--accent:#4f8ef7;--accent2:#6366f1;--accent3:#10b981;--accent4:#f59e0b;--accent5:#ef4444;--text:#e8ecf4;--text2:#9aa5c4;--text3:#5d6b8a;--border:#2a3350;--border2:#3a4565;--radius:14px;--radius-sm:8px;--shadow:0 4px 24px rgba(0,0,0,.4)}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:234px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:width .3s;overflow:hidden}
+.sidebar.collapsed{width:64px}
+.sidebar-header{padding:18px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.logo{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.logo-text{font-size:14px;font-weight:800;white-space:nowrap}
+.nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;width:100%;text-align:left;white-space:nowrap;overflow:hidden;transition:all .2s}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:linear-gradient(135deg,rgba(79,142,247,.18),rgba(99,102,241,.12));border-color:rgba(79,142,247,.25);color:var(--accent)}
+.nav-icon{font-size:16px;flex-shrink:0;width:20px;text-align:center}
+.nav-label{flex:1}
+.badge-red{background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px}
+.sidebar-footer{padding:10px 8px;border-top:1px solid var(--border)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.header{padding:14px 22px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.h-left{display:flex;align-items:center;gap:12px}
+.hamburger{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 9px;cursor:pointer;color:var(--text2);font-size:14px;line-height:1}
+.page-title{font-size:17px;font-weight:700}
+.h-right{display:flex;align-items:center;gap:8px}
+.h-time{font-size:13px;color:var(--text2)}
+.h-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 10px;cursor:pointer;color:var(--text2);font-size:14px;position:relative}
+.notif-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#ef4444;border-radius:50%}
+.user-chip{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg4);border-radius:8px;cursor:pointer;border:1px solid var(--border)}
+.user-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.user-name{font-size:12px;font-weight:600}
+.user-role{font-size:10px;color:var(--text3)}
+.content{flex:1;overflow-y:auto;padding:22px}
+.page{display:none}
+.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .2s}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--border2);box-shadow:var(--shadow)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.stat-val{font-size:28px;font-weight:800;line-height:1}
+.stat-label{font-size:12px;color:var(--text2);margin-top:5px}
+.stat-change{font-size:11px;margin-top:7px}
+.clock-sec{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+.clock-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(79,142,247,.07),transparent 70%);pointer-events:none}
+.clock-time{font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1}
+.clock-date{font-size:13px;color:var(--text2);margin:4px 0 16px}
+.today-row{display:flex;gap:10px;margin-bottom:16px}
+.today-box{flex:1;text-align:center;padding:10px;background:rgba(255,255,255,.04);border-radius:10px}
+.today-val{font-size:17px;font-weight:700}
+.today-lbl{font-size:10px;color:var(--text3);margin-top:3px}
+.clock-btns{display:flex;gap:12px}
+.clock-btn{flex:1;padding:15px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-in{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 18px rgba(16,185,129,.3)}
+.btn-in:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(16,185,129,.4)}
+.btn-out{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 4px 18px rgba(239,68,68,.3)}
+.btn-out:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(239,68,68,.4)}
+.clock-status{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--text2)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#10b981;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.activity-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(42,51,80,.5)}
+.activity-row:last-child{border-bottom:none}
+.act-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.act-info{flex:1}
+.act-name{font-size:13px;font-weight:600}
+.act-dept{font-size:11px;color:var(--text3);margin-top:1px}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .6s ease}
+.bar-lbl{font-size:10px;color:var(--text3);text-align:center}
+.bar-val{font-size:10px;font-weight:600;color:var(--text2)}
+.prog-row{margin-bottom:13px}
+.prog-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg3);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;border-radius:999px;transition:width .8s ease}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:11px 13px;text-align:left;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);background:var(--bg2)}
+td{padding:11px 13px;border-bottom:1px solid rgba(42,51,80,.4);color:var(--text2)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.emp-cell{display:flex;align-items:center;gap:9px}
+.emp-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600}
+.b-green{background:rgba(16,185,129,.15);color:#10b981}
+.b-red{background:rgba(239,68,68,.15);color:#ef4444}
+.b-yellow{background:rgba(245,158,11,.15);color:#f59e0b}
+.b-blue{background:rgba(79,142,247,.15);color:#4f8ef7}
+.b-purple{background:rgba(139,92,246,.15);color:#8b5cf6}
+.b-gray{background:var(--bg3);color:var(--text3)}
+.donut-wrap{position:relative;width:110px;height:110px;flex-shrink:0}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-val{font-size:20px;font-weight:800}
+.donut-sub{font-size:10px;color:var(--text3)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;width:min(480px,100%);max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.modal-title{font-size:18px;font-weight:700}
+.modal-sub{font-size:13px;color:var(--text2)}
+.liveness-row{display:flex;gap:8px}
+.lv-step{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:8px;border:1px solid var(--border);font-size:11px;gap:2px;transition:all .3s;background:var(--bg3);color:var(--text3)}
+.lv-step.active{background:rgba(79,142,247,.15);border-color:rgba(79,142,247,.4);color:var(--accent)}
+.lv-step.done{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4);color:#10b981}
+.camera-wrap{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.camera-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+.face-guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);width:160px;height:180px;border:2px solid rgba(79,142,247,.7);border-radius:50% 50% 42% 42%;pointer-events:none}
+.face-ring{position:absolute;top:50%;left:50%;width:195px;height:215px;border:1.5px dashed rgba(79,142,247,.35);border-radius:50% 50% 42% 42%;pointer-events:none;animation:ringPulse 2s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{opacity:.35;transform:translate(-50%,-55%) scale(1)}50%{opacity:.8;transform:translate(-50%,-55%) scale(1.04)}}
+.cam-info{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.8));padding:18px 12px 12px;display:flex;flex-direction:column;gap:4px;font-size:11px;pointer-events:none}
+.live-badge{position:absolute;top:10px;right:10px;background:rgba(239,68,68,.8);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:1px}
+.cam-instruction{text-align:center;font-size:13px;color:var(--text2);padding:4px 0}
+.cam-btn{padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.cam-btn:disabled{opacity:.5;cursor:not-allowed}
+.cam-btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(79,142,247,.4)}
+.ai-steps{display:flex;flex-direction:column;gap:10px}
+.ai-step{display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(255,255,255,.03);border-radius:10px;transition:all .3s}
+.ai-step-ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid var(--border);flex-shrink:0;transition:all .3s}
+.ai-step-ic.processing{border-color:rgba(79,142,247,.5);background:rgba(79,142,247,.15);color:var(--accent);animation:spin 1s linear infinite}
+.ai-step-ic.done{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.15);color:#10b981}
+.ai-step-ic.fail{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.15);color:#ef4444}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-step-lbl{flex:1;font-size:13px;transition:color .3s}
+.done-wrap{text-align:center;padding:20px 0}
+.done-icon{font-size:56px;margin-bottom:12px}
+.done-title{font-size:18px;font-weight:700;margin-bottom:6px}
+.done-time{font-size:24px;font-weight:700;color:#10b981}
+.cancel-btn{padding:11px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;color:var(--text2);font-size:13px;cursor:pointer}
+.cancel-btn:hover{background:var(--bg3)}
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}
+.emp-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .2s;text-align:center}
+.emp-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--shadow)}
+.emp-av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;margin:0 auto 12px;border:3px solid}
+.emp-name{font-size:13px;font-weight:700;margin-bottom:3px}
+.emp-role{font-size:11px;color:var(--text3);margin-bottom:4px}
+.emp-dept{font-size:10px;color:var(--text2);margin-bottom:10px}
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.sel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;color:var(--text);outline:none;cursor:pointer}
+.h-btn2{padding:9px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;cursor:pointer;transition:all .2s}
+.h-btn2:hover{background:var(--bg4)}
+.h-btn2.green{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3);color:#10b981}
+.h-btn2.red{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.3);color:#ef4444}
+.field-label{font-size:12px;color:var(--text3);display:block;margin-bottom:6px}
+.field-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:13px;outline:none;font-family:inherit}
+.toggle{width:44px;height:24px;border-radius:12px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-knob{width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:3px;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toast{position:fixed;bottom:22px;right:22px;z-index:99999;padding:13px 18px;border-radius:12px;font-size:13px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.6);transform:translateY(80px);opacity:0;transition:all .35s;max-width:320px;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:rgba(16,185,129,.95);color:#fff}
+.toast.error{background:rgba(239,68,68,.95);color:#fff}
+.toast.info{background:rgba(79,142,247,.95);color:#fff}
+.data-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(42,51,80,.5)}
+.data-row:last-child{border-bottom:none}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+@media(max-width:900px){.grid-4{grid-template-columns:1fr 1fr}.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid-4{grid-template-columns:1fr 1fr}.sidebar{width:64px}.logo-text,.nav-label,.badge-red{display:none}.clock-btns{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">⚡</div>
+      <div class="logo-text">WorkForce Pro</div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span><span class="nav-label">Дашбоард</span></button>
+      <button class="nav-btn" onclick="showPage('attendance',this)"><span class="nav-icon">📋</span><span class="nav-label">Ирцийн бүртгэл</span><span class="badge-red nav-label">3</span></button>
+      <button class="nav-btn" onclick="showPage('employees',this)"><span class="nav-icon">👥</span><span class="nav-label">Ажилтнууд</span></button>
+      <button class="nav-btn" onclick="showPage('analytics',this)"><span class="nav-icon">📈</span><span class="nav-label">Аналитик</span></button>
+      <button class="nav-btn" onclick="showPage('admin',this)"><span class="nav-icon">🛡️</span><span class="nav-label">Админ</span></button>
+      <button class="nav-btn" onclick="showPage('reports',this)"><span class="nav-icon">📄</span><span class="nav-label">Тайлан</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="nav-btn" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span><span class="nav-label">Тохиргоо</span></button>
+      <button class="nav-btn" onclick="showToast('Системээс гарлаа 👋','info')"><span class="nav-icon">🚪</span><span class="nav-label">Гарах</span></button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="header">
+      <div class="h-left">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div class="page-title" id="pageTitle">Дашбоард</div>
+      </div>
+      <div class="h-right">
+        <div class="h-time" id="liveTime"></div>
+        <button class="h-btn" onclick="showToast('3 шинэ мэдэгдэл байна 🔔','info')">🔔<span class="notif-dot"></span></button>
+        <button class="h-btn" onclick="showToast('Харанхуй/цайвар горим','info')">🌙</button>
+        <div class="user-chip" onclick="showToast('ULZIISAIKHAN — Администратор','info')">
+          <div class="user-av">УЦ</div>
+          <div><div class="user-name">ULZIISAIKHAN</div><div class="user-role">Администратор</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="page active" id="page-dashboard">
+        <div class="grid-4">
+          <div class="stat-card" onclick="showPage('attendance',null)">
+            <div class="stat-icon" style="background:rgba(79,142,247,.15)">👥</div>
+            <div class="stat-val" style="color:var(--text)" id="totalEmpStat">26</div>
+            <div class="stat-label">Нийт ажилтан</div>
+            <div class="stat-change" style="color:#10b981">▲ 22 салбар</div>
+          </div>
+          <div class="stat-card" onclick="showPage('attendance',null)">
+            <div class="stat-icon" style="background:rgba(16,185,129,.15)">✅</div>
+            <div class="stat-val" style="color:#10b981">23</div>
+            <div class="stat-label">Өнөөдөр ирсэн</div>
+            <div class="stat-change" style="color:#10b981">▲ 88.5% ирц</div>
+          </div>
+          <div class="stat-card" onclick="showPage('attendance',null)">
+            <div class="stat-icon" style="background:rgba(245,158,11,.15)">⏰</div>
+            <div class="stat-val" style="color:#f59e0b">2</div>
+            <div class="stat-label">Хоцорсон</div>
+            <div class="stat-change" style="color:#ef4444">▼ 7.7%</div>
+          </div>
+          <div class="stat-card" onclick="showPage('attendance',null)">
+            <div class="stat-icon" style="background:rgba(239,68,68,.15)">❌</div>
+            <div class="stat-val" style="color:#ef4444">1</div>
+            <div class="stat-label">Ирээгүй</div>
+            <div class="stat-change" style="color:#ef4444">▼ 3.8% тасалсан</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="clock-sec">
+            <div class="clock-time" id="clockTime"></div>
+            <div class="clock-date" id="clockDate"></div>
+            <div class="today-row">
+              <div class="today-box"><div class="today-val" style="color:#10b981">08:47</div><div class="today-lbl">Ирсэн цаг</div></div>
+              <div class="today-box"><div class="today-val" style="color:var(--text2)">—</div><div class="today-lbl">Явсан цаг</div></div>
+              <div class="today-box"><div class="today-val" style="color:var(--accent)" id="workedH">8:12</div><div class="today-lbl">Ажилласан</div></div>
+            </div>
+            <div class="clock-btns">
+              <button class="clock-btn btn-in" onclick="openCamera('in')">▶ Ирсэн бүртгэх</button>
+              <button class="clock-btn btn-out" onclick="openCamera('out')">⏹ Явсан бүртгэх</button>
+            </div>
+            <div class="clock-status"><span class="status-dot"></span><span>Сүүлийн бүртгэл: Өнөөдөр 08:47 — Ирсэн ✓</span></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div class="card-title" style="margin:0">Сүүлийн үйл ажиллагаа</div>
+              <span class="badge b-green">● Шууд</span>
+            </div>
+            <div class="activity-row">
+              <div class="act-icon" style="background:rgba(245,158,11,.15)">▶</div>
+              <div class="act-info"><div class="act-name">Н.Номинэрдэнэ</div><div class="act-dept">New town · Ирсэн</div></div>
+              <div style="text-align:right"><div style="font-size:13px;font-weight:600;color:var(--text2)">09:02</div><div style="font-size:10px;color:#f59e0b">Хоцорсон</div></div>
+            </div>
+            <div class="activity-row">
+              <div class="act-icon" style="background:rgba(79,142,247,.15)">▶</div>
+              <div class="act-info"><div class="act-name">И.Намжилмаа</div><div class="act-dept">Sunday plaza · Ирсэн</div></div>
+              <div style="text-align:right"><div style="font-size:13px;font-weight:600;color:var(--text2)">08:58</div><div style="font-size:10px;color:#10b981">Цагтаа</div></div>
+            </div>
+            <div class="activity-row">
+              <div class="act-icon" style="background:rgba(139,92,246,.15)">⏹</div>
+              <div class="act-info"><div class="act-name">Л.Халиун</div><div class="act-dept">Драгон · Явсан</div></div>
+              <div style="text-align:right"><div style="font-size:13px;font-weight:600;color:var(--text2)">17:31</div><div style="font-size:10px;color:#8b5cf6">Илүү цаг</div></div>
+            </div>
+            <div class="activity-row">
+              <div class="act-icon" style="background:rgba(239,68,68,.15)">✕</div>
+              <div class="act-info"><div class="act-name">Б.Шинэцэцэг</div><div class="act-dept">Эрдэнэт · Ирээгүй</div></div>
+              <div style="text-align:right"><div style="font-size:13px;font-weight:600;color:var(--text2)">—</div><div style="font-size:10px;color:#ef4444">Тасалсан</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0">
+          <div class="card">
+            <div class="card-title">7 хоногийн ажлын цаг</div>
+            <div class="bar-chart" id="weekChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Салбарын ирц</div>
+            <div id="deptProg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-attendance">
+        <div class="filter-row">
+          <select class="sel"><option>Өнөөдөр</option><option>Энэ 7 хоног</option><option>Энэ сар</option></select>
+          <select class="sel" id="branchFilter"><option>Бүх салбар</option></select>
+          <select class="sel"><option>Бүх статус</option><option>Цагтаа</option><option>Хоцорсон</option><option>Тасалсан</option></select>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <button class="h-btn2 green" onclick="showToast('Excel тайлан татаж байна... 📥','success')">📥 Excel</button>
+            <button class="h-btn2 red" onclick="showToast('PDF тайлан үүсгэж байна... 📄','success')">📄 PDF</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table><thead><tr><th>Ажилтан</th><th>Салбар</th><th>Ирсэн</th><th>Явсан</th><th>Нийт цаг</th><th>Статус</th><th>Үйлдэл</th></tr></thead>
+            <tbody id="attTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-employees">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+          <div><div style="font-size:15px;font-weight:700">Ажилтнуудын жагсаалт</div><div style="font-size:12px;color:var(--text3);margin-top:2px" id="empCountLbl">Нийт 26 ажилтан, 22 салбар</div></div>
+          <div style="display:flex;gap:8px">
+            <input placeholder="🔍 Нэрээр хайх..." class="sel" style="width:200px">
+            <button class="clock-btn btn-in" style="padding:9px 16px;font-size:13px" onclick="showToast('Шинэ ажилтан нэмэх форм нээлтт','info')">+ Нэмэх</button>
+          </div>
+        </div>
+        <div class="emp-grid" id="empGrid"></div>
+      </div>
+
+      <div class="page" id="page-analytics">
+        <div class="grid-4">
+          <div class="stat-card"><div class="stat-icon" style="background:rgba(79,142,247,.15)">⏱️</div><div class="stat-val" style="color:var(--text)">8.4ц</div><div class="stat-label">Дундаж өдрийн цаг</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.15)">📅</div><div class="stat-val" style="color:#10b981">94.8%</div><div class="stat-label">Сарын ирц</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,.15)">⚡</div><div class="stat-val" style="color:#f59e0b">156ц</div><div class="stat-label">Нийт илүү цаг</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:rgba(239,68,68,.15)">🔔</div><div class="stat-val" style="color:#ef4444">5</div><div class="stat-label">Явсан бүртгэл орхисон</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Сарын ирцийн харьцаа</div>
+            <div style="display:flex;align-items:center;gap:20px">
+              <div class="donut-wrap">
+                <svg width="110" height="110" viewBox="0 0 110 110">
+                  <circle cx="55" cy="55" r="42" fill="none" stroke="var(--bg3)" stroke-width="14"/>
+                  <circle cx="55" cy="55" r="42" fill="none" stroke="#10b981" stroke-width="14" stroke-dasharray="237 264" stroke-linecap="round"/>
+                  <circle cx="55" cy="55" r="42" fill="none" stroke="#f59e0b" stroke-width="14" stroke-dasharray="20 264" stroke-dashoffset="-237" stroke-linecap="round"/>
+                  <circle cx="55" cy="55" r="42" fill="none" stroke="#ef4444" stroke-width="14" stroke-dasharray="7 264" stroke-dashoffset="-257" stroke-linecap="round"/>
+                </svg>
+                <div class="donut-center"><div class="donut-val">89.8%</div><div class="donut-sub">Ирц</div></div>
+              </div>
+              <div style="flex:1">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px"><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block"></span>Цагтаа</span><span style="font-weight:700">89.8%</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px"><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block"></span>Хоцорсон</span><span style="font-weight:700">7.6%</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block"></span>Тасалсан</span><span style="font-weight:700">2.6%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Сарын ажлын цаг</div>
+            <div class="bar-chart" id="monthChart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Хамгийн их илүү цаг ажилласан</div>
+          <div id="overtimeList"></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-admin">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">Эрхийн удирдлага</div>
+            <div class="data-row"><span style="font-size:13px">👑 Админ</span><span class="badge b-blue">1 хэрэглэгч (ULZIISAIKHAN)</span></div>
+            <div class="data-row"><span style="font-size:13px">🔧 Менежер</span><span class="badge b-green">0 хэрэглэгч</span></div>
+            <div class="data-row"><span style="font-size:13px">👤 Ажилтан</span><span class="badge b-gray">26 хэрэглэгч</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Аюулгүй байдал</div>
+            <div class="data-row"><span style="font-size:13px">🔐 JWT шифрлэлт</span><span class="badge b-green">Идэвхтэй</span></div>
+            <div class="data-row"><span style="font-size:13px">🕵️ Аудит лог</span><span class="badge b-green">Идэвхтэй</span></div>
+            <div class="data-row"><span style="font-size:13px">📍 GPS нотлох</span><span class="badge b-green">Идэвхтэй</span></div>
+            <div class="data-row"><span style="font-size:13px">⏰ Цаг хуурах хамгаалалт</span><span class="badge b-green">Идэвхтэй</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Системийн мэдэгдэл</div>
+            <div class="data-row"><span style="font-size:13px">📧 Имэйл сануулга</span><span class="badge b-green">Идэвхтэй</span></div>
+            <div class="data-row"><span style="font-size:13px">📱 SMS сануулга</span><span class="badge b-yellow">Тохируулах</span></div>
+            <div class="data-row"><span style="font-size:13px">⏰ Явсан бүртгэл анхааруулга</span><span class="badge b-green">18:00д</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div class="card-title" style="margin:0">Аудит лог</div><span class="badge b-blue">Сүүлийн 50 үйлдэл</span>
+          </div>
+          <div id="auditLog"></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-reports">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">📊 Тайлан үүсгэх</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div><label class="field-label">Тайлангийн төрөл</label><select class="field-input sel"><option>Ирцийн тайлан</option><option>Цалин бодолтын тайлан</option><option>Илүү цагийн тайлан</option></select></div>
+              <div><label class="field-label">Хугацаа</label><select class="field-input sel"><option>Энэ сар</option><option>Өмнөх сар</option><option>Q1</option></select></div>
+              <div><label class="field-label">Салбар</label><select class="field-input sel" id="reportBranchSel"><option>Бүх салбар</option></select></div>
+              <div style="display:flex;gap:8px">
+                <button class="clock-btn btn-in" style="font-size:13px;padding:12px" onclick="showToast('Excel тайлан татаж байна... 📥','success')">📥 Excel татах</button>
+                <button class="clock-btn" style="font-size:13px;padding:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6)" onclick="showToast('PDF үүсгэж байна... 📄','success')">📄 PDF татах</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 Сүүлийн тайлангууд</div>
+            <div id="recentReports"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-settings">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">👤 Хувийн тохиргоо</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div><label class="field-label">Нэр</label><input class="field-input" value="ULZIISAIKHAN"></div>
+              <div><label class="field-label">Албан тушаал</label><input class="field-input" value="Администратор"></div>
+              <div><label class="field-label">Имэйл хаяг</label><input class="field-input" value="ulziisaikhan@company.mn"></div>
+              <div><label class="field-label">Салбар</label><input class="field-input" value="Удирдлага / Оффис"></div>
+              <button class="clock-btn btn-in" style="width:fit-content;padding:10px 20px;font-size:13px" onclick="showToast('Тохиргоо хадгалагдлаа ✓','success')">Хадгалах</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">🔔 Мэдэгдлийн тохиргоо</div>
+            <div style="display:flex;flex-direction:column;gap:4px" id="notifSettings"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="camModal" style="display:none" onclick="if(event.target===this)closeCamera()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="modal-title" id="camTitle">📸 Ирсэн бүртгэх</div><div class="modal-sub">Нүүрийг тойргийн дотор байрлуулна уу</div></div>
+      <button onclick="closeCamera()" style="background:none;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text2);cursor:pointer;font-size:13px">✕</button>
+    </div>
+    <div class="liveness-row" id="lvRow">
+      <div class="lv-step active" id="lv0"><span>👁️</span><span>Нүүр</span></div>
+      <div class="lv-step" id="lv1"><span>😉</span><span>Нүд ирших</span></div>
+      <div class="lv-step" id="lv2"><span>😊</span><span>Инээмсэглэх</span></div>
+      <div class="lv-step" id="lv3"><span>🤖</span><span>AI шалгах</span></div>
+    </div>
+    <div class="camera-wrap" id="camWrap">
+      <video id="camVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+      <canvas id="camCanvas" style="display:none"></canvas>
+      <div class="face-guide"></div>
+      <div class="face-ring"></div>
+      <div class="cam-info">
+        <span style="color:#facc15">🕐 <span id="camTs"></span></span>
+        <span style="color:#93c5fd" id="camGps">📍 GPS авч байна...</span>
+      </div>
+      <div class="live-badge">● LIVE</div>
+    </div>
+    <div class="cam-instruction" id="camInstr">Камерийн өмнө тодорхой байрлана уу</div>
+    <div class="ai-steps" id="aiSteps" style="display:none">
+      <div class="ai-step" id="ais0"><div class="ai-step-ic" id="aic0">🔍</div><span class="ai-step-lbl">Нүүр илрүүлж байна...</span></div>
+      <div class="ai-step" id="ais1"><div class="ai-step-ic" id="aic1">✨</div><span class="ai-step-lbl">Амьдын тест шалгаж байна...</span></div>
+      <div class="ai-step" id="ais2"><div class="ai-step-ic" id="aic2">🤖</div><span class="ai-step-lbl">AWS Rekognition баталгаажуулалт...</span></div>
+      <div class="ai-step" id="ais3"><div class="ai-step-ic" id="aic3">📍</div><span class="ai-step-lbl">GPS байршил нотолж байна...</span></div>
+      <div class="ai-step" id="ais4"><div class="ai-step-ic" id="aic4">☁️</div><span class="ai-step-lbl">Cloudinary-д хадгалж байна...</span></div>
+    </div>
+    <div id="doneSec" style="display:none" class="done-wrap"><div class="done-icon">✅</div><div class="done-title" id="doneTitle">Бүртгэгдлээ!</div><div class="done-time" id="doneTime"></div></div>
+    <button class="cam-btn" id="capBtn" onclick="capturePhoto()">📸 Зураг авах</button>
+    <button class="cancel-btn" onclick="closeCamera()">Буцах</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BRANCHES = [
+  { branch:'New town',      names:['Б.Бямбажаргал','Н.Номинэрдэнэ','Буянжаргал'] },
+  { branch:'Sunday plaza',   names:['И.Намжилмаа'] },
+  { branch:'Төгөлдөр төв',   names:['Бямбажаргал'] },
+  { branch:'Драгон',         names:['Л.Халиун','Г.Хажидсүрэн'] },
+  { branch:'Гурван билэг',   names:['Э.Амирлан','Хонгороо'] },
+  { branch:'Алтжин',         names:['Баттуяа'] },
+  { branch:'Sunday-2',       names:['Т.Сарантуяа'] },
+  { branch:'ГоТо маркет',    names:['Б.Лхагвасүрэн','Хонгороо'] },
+  { branch:'УИД',            names:['Б.Нямцэцэг'] },
+  { branch:'Фермерүүд',      names:[] },
+  { branch:'Дархан',         names:['Т.Сэлэнгэ','Оргилмаа'] },
+  { branch:'Эрдэнэт',        names:['Б.Шинэцэцэг'] },
+  { branch:'Дорнод',         names:['Д.Ууганбаяр'] },
+  { branch:'Агуулах',        names:['О.Шинэбаяр'] },
+  { branch:'Оффис',          names:['Д.Мөнхням'] },
+];
+
+const COLORS = ['#4f8ef7','#10b981','#f59e0b','#ef4444','#8b5cf6','#6366f1','#14b8a6','#ec4899','#22c55e','#3b82f6'];
+
+function getInitials(name){
+  const clean = name.replace(/[^А-Яа-яӲүӨөЁё.]/g,'');
+  const parts = clean.split('.').filter(Boolean);
+  if(parts.length>=2) return (parts[0][0]+parts[1][0]).toUpperCase();
+  return clean.slice(0,2).toUpperCase();
+}
+function colorFor(str){
+  let h=0; for(let i=0;i<str.length;i++) h = str.charCodeAt(i)+((h<<5)-h);
+  return COLORS[Math.abs(h)%COLORS.length];
+}
+
+const EMPLOYEES = [];
+let totalEmployees = 0;
+BRANCHES.forEach(b=>{
+  b.names.forEach(n=>{
+    totalEmployees++;
+    EMPLOYEES.push({
+      n: n, dept: b.branch, i: getInitials(n), c: colorFor(n+b.branch),
+      role: 'Ажилтан'
+    });
+  });
+});
+const ADMIN = { n:'ULZIISAIKHAN', dept:'Удирдлага / Оффис', i:'УЦ', c:'#4f8ef7', role:'Администратор' };
+
+const STATUS_POOL = ['in','in','in','in','in','in','in','in','in','in','in','in','in','in','in','in','in','in','in','in','in','in','late','late','absent'];
+EMPLOYEES.forEach((e,idx)=>{ e.status = STATUS_POOL[idx % STATUS_POOL.length]; });
+
+const SS = {in:['b-green','Ирсэн'],late:['b-yellow','Хоцорсон'],absent:['b-red','Тасалсан'],overtime:['b-purple','Илүү цаг']};
+const SC = {Цагтаа:'b-green',Хоцорсон:'b-yellow',Тасалсан:'b-red','Илүү цаг':'b-purple'};
+
+function randTime(baseH,varM){
+  const h = baseH + (Math.random()<0.15?1:0);
+  const m = Math.floor(Math.random()*varM);
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+const ATT_DATA = EMPLOYEES.map(e=>{
+  if(e.status==='absent') return {n:e.n,i:e.i,c:e.c,d:e.dept,in:'—',out:'—',h:'—',s:'Тасалсан'};
+  if(e.status==='late') return {n:e.n,i:e.i,c:e.c,d:e.dept,in:randTime(9,40),out:randTime(17,40),h:'8:1'+Math.floor(Math.random()*5),s:'Хоцорсон'};
+  const overtime = Math.random()<0.15;
+  return {n:e.n,i:e.i,c:e.c,d:e.dept,in:randTime(8,30),out:randTime(overtime?19:17,40),h: overtime?'10:1'+Math.floor(Math.random()*5):'8:'+(30+Math.floor(Math.random()*29)),s: overtime?'Илүү цаг':'Цагтаа'};
+});
+
+function tick(){
+  const n=new Date();
+  const ts=n.toLocaleTimeString('mn-MN');
+  const ds=n.toLocaleDateString('mn-MN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  ['clockTime','liveTime'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=ts});
+  const cd=document.getElementById('clockDate');if(cd)cd.textContent=ds;
+  const ct=document.getElementById('camTs');if(ct)ct.textContent=ts+' · '+n.toLocaleDateString('mn-MN');
+  const wh=document.getElementById('workedH');
+  if(wh){const s=new Date();s.setHours(8,47,0);const d=Math.max(0,n-s);wh.textContent=Math.floor(d/3600000)+':'+String(Math.floor((d%3600000)/60000)).padStart(2,'0')}
+}
+setInterval(tick,1000);tick();
+
+let gpsCoords=null;
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(p=>{
+    gpsCoords={lat:p.coords.latitude,lng:p.coords.longitude};
+    const e=document.getElementById('camGps');
+    if(e)e.textContent=`📍 ${p.coords.latitude.toFixed(4)}°N, ${p.coords.longitude.toFixed(4)}°E`;
+  },()=>{const e=document.getElementById('camGps');if(e)e.textContent='📍 Улаанбаатар хот (demo)'});
+}
+
+const TITLES={dashboard:'Дашбоард',attendance:'Ирцийн бүртгэл',employees:'Ажилтнууд',analytics:'Аналитик',admin:'Админ панел',reports:'Тайлан',settings:'Тохиргоо'};
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const p=document.getElementById('page-'+id);if(p)p.classList.add('active');
+  if(el)el.classList.add('active');
+  const t=document.getElementById('pageTitle');if(t)t.textContent=TITLES[id]||id;
+  initPage(id);
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed')}
+
+function initPage(id){
+  if(id==='dashboard'){initWeekChart();initDeptProg()}
+  if(id==='attendance'){initAttTable();initBranchFilter()}
+  if(id==='employees'){initEmpGrid()}
+  if(id==='analytics'){initMonthChart();initOvertime()}
+  if(id==='admin'){initAuditLog()}
+  if(id==='reports'){initReports();initReportBranchSel()}
+  if(id==='settings'){initNotifSettings()}
+}
+
+function initWeekChart(){
+  const el=document.getElementById('weekChart');if(!el)return;
+  const days=['Да','Мя','Лх','Пү','Ба','Бя','Ня'],hrs=[8.5,9.2,8.8,7.5,9.0,4.5,0],mx=Math.max(...hrs);
+  el.innerHTML=days.map((d,i)=>`<div class="bar-col"><div class="bar-val">${hrs[i]?hrs[i]+'ц':''}</div><div class="bar-fill" style="height:${hrs[i]/mx*100}%;background:${hrs[i]>8.5?'var(--accent)':'rgba(79,142,247,.45)'}"></div><div class="bar-lbl">${d}</div></div>`).join('');
+}
+
+function initMonthChart(){
+  const el=document.getElementById('monthChart');if(!el)return;
+  const months=['1-р','2-р','3-р','4-р','5-р'],vals=[162,178,155,190,142],mx=Math.max(...vals);
+  el.innerHTML=months.map((m,i)=>`<div class="bar-col"><div class="bar-val">${vals[i]}ц</div><div class="bar-fill" style="height:${vals[i]/mx*100}%;background:#8b5cf6"></div><div class="bar-lbl">${m}</div></div>`).join('');
+}
+
+function initDeptProg(){
+  const el=document.getElementById('deptProg');if(!el)return;
+  const branchSizes = BRANCHES.filter(b=>b.names.length>0).map(b=>({name:b.branch,count:b.names.length}));
+  branchSizes.sort((a,b)=>b.count-a.count);
+  const top4 = branchSizes.slice(0,4);
+  const pct = [96,91,88,85];
+  const cols = ['#4f8ef7','#10b981','#f59e0b','#8b5cf6'];
+  el.innerHTML=top4.map((b,i)=>`<div class="prog-row"><div class="prog-top"><span style="color:var(--text2)">${b.name}</span><span style="font-weight:700">${pct[i]}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct[i]}%;background:${cols[i]}"></div></div></div>`).join('');
+}
+
+function initBranchFilter(){
+  const el=document.getElementById('branchFilter');if(!el || el.dataset.init)return;
+  el.dataset.init='1';
+  BRANCHES.forEach(b=>{
+    if(b.names.length===0) return;
+    const opt=document.createElement('option');opt.textContent=b.branch;el.appendChild(opt);
+  });
+}
+function initReportBranchSel(){
+  const el=document.getElementById('reportBranchSel');if(!el || el.dataset.init)return;
+  el.dataset.init='1';
+  BRANCHES.forEach(b=>{
+    if(b.names.length===0) return;
+    const opt=document.createElement('option');opt.textContent=b.branch;el.appendChild(opt);
+  });
+}
+
+function initAttTable(){
+  const tb=document.getElementById('attTbody');if(!tb)return;
+  tb.innerHTML=ATT_DATA.map(r=>`<tr>
+    <td><div class="emp-cell"><div class="emp-av" style="background:${r.c}25;color:${r.c}">${r.i}</div><div style="color:var(--text);font-weight:500">${r.n}</div></div></td>
+    <td style="font-size:12px">${r.d}</td>
+    <td style="font-weight:600;color:var(--text)">${r.in}</td>
+    <td>${r.out}</td>
+    <td style="color:var(--accent);font-weight:600">${r.h}</td>
+    <td><span class="badge ${SC[r.s]||'b-gray'}">${r.s}</span></td>
+    <td><button style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;margin-right:4px" onclick="showToast('Бүртгэл засах форм нээлтт','info')">✏️</button><button style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px" onclick="showToast('Газрын зураг нээж байна','info')">📍</button></td>
+  </tr>`).join('');
+}
+
+function initEmpGrid(){
+  const el=document.getElementById('empGrid');if(!el)return;
+  const lbl=document.getElementById('empCountLbl');
+  if(lbl) lbl.textContent = `Нийт ${totalEmployees+1} ажилтан (${BRANCHES.filter(b=>b.names.length>0).length} салбар)`;
+
+  let html = '';
+  html += `<div class="emp-card" onclick="showToast('${ADMIN.n} — ${ADMIN.role}','info')" style="border:1px solid rgba(79,142,247,.4);background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(99,102,241,.05))">
+    <div class="emp-av" style="background:${ADMIN.c}25;border-color:${ADMIN.c}50;color:${ADMIN.c}">${ADMIN.i}</div>
+    <div class="emp-name">${ADMIN.n}</div><div class="emp-role">${ADMIN.role}</div><div class="emp-dept">${ADMIN.dept}</div>
+    <span class="badge b-blue">👑 Админ</span>
+  </div>`;
+
+  html += EMPLOYEES.map(e=>{const[sc,sl]=SS[e.status];return`<div class="emp-card" onclick="showToast('${e.n} — ${e.dept}','info')">
+    <div class="emp-av" style="background:${e.c}20;border-color:${e.c}40;color:${e.c}">${e.i}</div>
+    <div class="emp-name">${e.n}</div><div class="emp-role">${e.role}</div><div class="emp-dept">${e.dept}</div>
+    <span class="badge ${sc}">${sl}</span>
+  </div>`}).join('');
+
+  el.innerHTML = html;
+}
+
+function initOvertime(){
+  const el=document.getElementById('overtimeList');if(!el)return;
+  const overtimers = ATT_DATA.filter(a=>a.s==='Илүү цаг').slice(0,4);
+  if(overtimers.length===0){ el.innerHTML='<div style="text-align:center;color:var(--text3);font-size:13px;padding:12px 0">Илүү цагийн бүртгэл алга</div>'; return; }
+  el.innerHTML=overtimers.map((r,i)=>`<div class="activity-row"><div style="width:24px;height:24px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3);flex-shrink:0">${i+1}</div><div class="act-info"><div class="act-name">${r.n}</div><div class="act-dept">${r.d}</div></div><span class="badge b-purple">${r.h}</span></div>`).join('');
+}
+
+function initAuditLog(){
+  const el=document.getElementById('auditLog');if(!el)return;
+  const sample = EMPLOYEES.slice(0,5);
+  const acts=[
+    {a:'Ирсэн бүртгэл',t:'09:02',ic:'▶',c:'#10b981'},
+    {a:'Явсан бүртгэл анхааруулга',t:'08:45',ic:'⚠️',c:'#f59e0b'},
+    {a:'Явсан бүртгэл',t:'17:28',ic:'⏹',c:'#8b5cf6'},
+    {a:'Бүртгэл засварлав (ULZIISAIKHAN)',t:'10:15',ic:'✏️',c:'#4f8ef7'},
+    {a:'Ирсэн бүртгэл',t:'08:55',ic:'▶',c:'#10b981'}
+  ];
+  el.innerHTML=sample.map((e,i)=>`<div class="activity-row"><div class="act-icon" style="background:${acts[i].c}20">${acts[i].ic}</div><div class="act-info"><div class="act-name">${e.n}</div><div class="act-dept">${acts[i].a}</div></div><div style="font-size:13px;font-weight:600;color:var(--text2)">${acts[i].t}</div></div>`).join('');
+}
+
+function initReports(){
+  const el=document.getElementById('recentReports');if(!el)return;
+  const d=[['Ирцийн тайлан — энэ сар','автоматаар үүсгэсэн','Excel','b-green'],['Илүү цагийн тайлан','автоматаар үүсгэсэн','PDF','b-red'],['Цалин тайлан','автоматаар үүсгэсэн','Excel','b-blue'],['Хоцрогдлын тайлан','автоматаар үүсгэсэн','PDF','b-purple']];
+  el.innerHTML=d.map(([n,dt,f,c])=>`<div class="data-row" style="cursor:pointer" onclick="showToast('Тайлан нээж байна...','info')"><div><div style="font-size:13px;font-weight:500;color:var(--text)">${n}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${dt}</div></div><div style="display:flex;align-items:center;gap:8px"><span class="badge ${c}">${f}</span><span style="color:var(--accent);font-size:16px">↓</span></div></div>`).join('');
+}
+
+function initNotifSettings(){
+  const el=document.getElementById('notifSettings');if(!el)return;
+  const d=[['Ирцийн сануулга',true],['Явсан бүртгэл анхааруулга',true],['SMS сануулга',false],['Имэйл тайлан',true]];
+  el.innerHTML=d.map(([l,on],i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:${i<3?'1px solid rgba(42,51,80,.5)':'none'}">
+    <span style="font-size:13px">${l}</span>
+    <div class="toggle" style="background:${on?'rgba(16,185,129,.9)':'rgba(255,255,255,.1)'}" onclick="this.style.background=this.style.background.includes('185')?'rgba(255,255,255,.1)':'rgba(16,185,129,.9)';this.querySelector('.toggle-knob').style.right=this.querySelector('.toggle-knob').style.right?'':'3px';this.querySelector('.toggle-knob').style.left=this.querySelector('.toggle-knob').style.left?'':'3px'">
+      <div class="toggle-knob" style="${on?'right:3px':'left:3px'}"></div>
+    </div>
+  </div>`).join('');
+}
+
+let camStream=null,camType='in',lvTimer=null,lvStep=0;
+const INSTRUCTIONS=['Камерийн өмнө тодорхой байрлана уу','2 удаа нүд ирш 😉','Инээмсэглэнэ үү 😊','AI шалгаж байна...'];
+
+function openCamera(type){
+  camType=type;lvStep=0;
+  document.getElementById('camModal').style.display='flex';
+  document.getElementById('camTitle').textContent=type==='in'?'📸 Ирсэн бүртгэх':'📸 Явсан бүртгэх';
+  document.getElementById('camWrap').style.display='block';
+  document.getElementById('aiSteps').style.display='none';
+  document.getElementById('doneSec').style.display='none';
+  document.getElementById('capBtn').style.display='block';
+  document.getElementById('capBtn').disabled=true;
+  resetLiveness();
+  startCam();
+  startLiveness();
+}
+
+function startCam(){
+  const v=document.getElementById('camVideo');
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false})
+      .then(s=>{camStream=s;v.srcObject=s})
+      .catch(()=>{v.style.background='var(--bg3)';v.style.display='block'});
+  }
+}
+
+function resetLiveness(){
+  for(let i=0;i<4;i++){const e=document.getElementById('lv'+i);if(e){e.className='lv-step';if(i===0)e.classList.add('active')}}
+  document.getElementById('capBtn').disabled=true;
+  document.getElementById('camInstr').textContent=INSTRUCTIONS[0];
+}
+
+function startLiveness(){
+  clearInterval(lvTimer);lvStep=0;
+  lvTimer=setInterval(()=>{
+    lvStep++;
+    for(let i=0;i<4;i++){const e=document.getElementById('lv'+i);if(!e)continue;e.className='lv-step'+(i<lvStep?' done':i===lvStep?' active':'');} 
+    if(lvStep<4)document.getElementById('camInstr').textContent=INSTRUCTIONS[Math.min(lvStep,3)];
+    if(lvStep>=3){clearInterval(lvTimer);document.getElementById('capBtn').disabled=false;document.getElementById('camInstr').textContent='📸 Зураг авахад бэлэн!'}
+  },1800);
+}
+
+function capturePhoto(){
+  clearInterval(lvTimer);
+  document.getElementById('camWrap').style.display='none';
+  document.getElementById('capBtn').style.display='none';
+  document.getElementById('aiSteps').style.display='flex';
+  stopCam();
+  runAI();
+}
+
+const AI_LABELS=['Нүүр илрүүлж байна...','Амьдын тест: нүд ирших ✓','AWS Rekognition (98.7% match) ✓','GPS байршил нотолж байна...','Cloudinary-д хадгалж байна...'];
+function runAI(){
+  const icons=['🔍','✨','🤖','📍','☁️'];
+  for(let i=0;i<5;i++){
+    const ic=document.getElementById('aic'+i);const lb=document.getElementById('ais'+i)?.querySelector('.ai-step-lbl');
+    if(ic){ic.className='ai-step-ic';ic.textContent=icons[i]}
+    if(lb)lb.style.color='var(--text3)';
+  }
+  let step=0;
+  const next=()=>{
+    if(step>0){
+      const pic=document.getElementById('aic'+(step-1));
+      if(pic){pic.className='ai-step-ic done';pic.textContent='✓'}
+      const plb=document.getElementById('ais'+(step-1))?.querySelector('.ai-step-lbl');
+      if(plb){plb.textContent=AI_LABELS[step-1];plb.style.color='var(--text)'}
+    }
+    if(step>=5){
+      document.getElementById('aiSteps').style.display='none';
+      document.getElementById('doneSec').style.display='block';
+      document.getElementById('doneTitle').textContent=camType==='in'?'Ирсэн бүртгэгдлээ!':'Явсан бүртгэгдлээ!';
+      document.getElementById('doneTime').textContent=new Date().toLocaleTimeString('mn-MN');
+      showToast(camType==='in'?'✅ Ирсэн бүртгэгдлээ — '+new Date().toLocaleTimeString('mn-MN'):'✅ Явсан бүртгэгдлээ — '+new Date().toLocaleTimeString('mn-MN'),'success');
+      setTimeout(closeCamera,2200);
+      return;
+    }
+    const ic=document.getElementById('aic'+step);if(ic){ic.className='ai-step-ic processing';ic.textContent='⟳'}
+    const lb=document.getElementById('ais'+step)?.querySelector('.ai-step-lbl');if(lb)lb.style.color='var(--accent)';
+    step++;
+    setTimeout(next,700+Math.random()*500);
+  };
+  next();
+}
+
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+function closeCamera(){document.getElementById('camModal').style.display='none';stopCam();clearInterval(lvTimer)}
+
+let toastTimer;
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+type;
+  clearTimeout(toastTimer);
+  requestAnimationFrame(()=>{t.classList.add('show')});
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+document.getElementById('totalEmpStat').textContent = totalEmployees + 1;
+initPage('dashboard');
+</script>
+</body>
+</html>
